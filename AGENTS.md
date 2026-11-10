@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Money is stored as integer kopecks (`*_kopecks` bigint) and computed via `src/lib/money.ts`; never use floats for sums — keeps totals exact to the kopeck.
+- Data access goes straight from the browser client with RLS (owner = `auth.uid()`) enforcing isolation; no server functions are needed for CRUD.
+- A stage with expenses cannot be deleted: enforced by the `ON DELETE RESTRICT` composite FK `(stage_id, project_id)`, so the UI only mirrors the DB rule.
+- New projects are created via the `create_project(_name, _stages)` RPC (security invoker) so the project and its starting stages are inserted atomically.
+- Excel export is built client-side with SheetJS (`buildExpensesWorkbook` in `src/lib/excel.ts`, lazily imported) — keep it pure so `excel.test.ts` covers it.
