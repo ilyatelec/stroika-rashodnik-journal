@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { expenseYears, monthlyTotals, stageSlices, yearlyTotals } from "@/lib/analytics";
+import { Button } from "@/components/ui/button";
+import { allTimeMonthlyTotals, expenseYears, monthlyTotals, stageSlices, yearlyTotals } from "@/lib/analytics";
 import type { Expense, Stage } from "@/lib/data";
 import { formatRub } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -16,15 +17,16 @@ export function ExpenseAnalytics({ stages, expenses }: { stages: Stage[]; expens
   const total = useMemo(() => slices.reduce((s, x) => s + x.total, 0), [slices]);
   const years = useMemo(() => expenseYears(expenses), [expenses]);
   const lastYear = years[years.length - 1];
-  const [mode, setMode] = useState<"month" | "year">("month");
+  const [mode, setMode] = useState<"month" | "year" | "allMonths">("month");
   const [year, setYear] = useState<number | undefined>(lastYear);
   useEffect(() => {
     if (year === undefined || !years.includes(year)) setYear(lastYear);
   }, [years, year, lastYear]);
 
+  const allMonths = useMemo(() => allTimeMonthlyTotals(expenses), [expenses]);
   const bars = useMemo(
-    () => (mode === "year" ? yearlyTotals(expenses) : monthlyTotals(expenses, year ?? lastYear ?? 0)),
-    [mode, expenses, year, lastYear],
+    () => mode === "allMonths" ? allMonths : mode === "year" ? yearlyTotals(expenses) : monthlyTotals(expenses, year ?? lastYear ?? 0),
+    [mode, expenses, year, lastYear, allMonths],
   );
 
   return (
@@ -71,12 +73,13 @@ export function ExpenseAnalytics({ stages, expenses }: { stages: Stage[]; expens
           <div className="glass-panel min-w-0 rounded-xl p-4 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <p className="label-caps mr-auto">Расходы по времени</p>
-              <div className="inline-flex rounded-md border border-border p-0.5 text-sm" role="group">
-                {(["month", "year"] as const).map((m) => (
-                  <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-                    className={cn("rounded px-2.5 py-1", mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
-                    {m === "month" ? "По месяцам" : "По годам"}
-                  </button>
+              <div className="flex flex-wrap gap-0.5 rounded-md border border-border p-0.5 text-sm" role="group" aria-label="Период расходов">
+                {(["month", "year", "allMonths"] as const).map((m) => (
+                  <Button key={m} type="button" variant={mode === m ? "default" : "ghost"} size="sm"
+                    aria-pressed={mode === m} onClick={() => setMode(m)}
+                    className={cn("px-2.5", mode !== m && "text-muted-foreground")}>
+                    {m === "month" ? "По месяцам" : m === "year" ? "По годам" : "По месяцам за всё время"}
+                  </Button>
                 ))}
               </div>
               {mode === "month" && year !== undefined && (
@@ -88,12 +91,25 @@ export function ExpenseAnalytics({ stages, expenses }: { stages: Stage[]; expens
                 </Select>
               )}
             </div>
-            <div className="h-56">
+            <div className={cn("min-w-0", mode === "allMonths" && "overflow-x-auto overscroll-x-contain")}
+              role={mode === "allMonths" ? "region" : undefined}
+              aria-label={mode === "allMonths" ? "Расходы по месяцам за всё время" : undefined}
+              tabIndex={mode === "allMonths" ? 0 : undefined}>
+              <div className="h-56" style={mode === "allMonths" ? { minWidth: allMonths.length * 44 + 64 } : undefined}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={bars} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+                  {mode === "allMonths" && (
+                    <XAxis xAxisId="years" dataKey="year" orientation="top" height={24}
+                      tickLine={false} axisLine={false} interval={0}
+                      tick={({ x, y, index }) => (
+                        <text x={x} y={y} textAnchor="middle" fontSize={12} fill="var(--muted-foreground)">
+                          {allMonths[index]?.yearStart ? allMonths[index]?.year : ""}
+                        </text>
+                      )} />
+                  )}
                   <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0}
                     tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
-                  <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={compact}
+                  <YAxis width={60} tickLine={false} axisLine={false} tickFormatter={compact}
                     tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                   <Tooltip cursor={{ fill: "var(--primary-soft)" }}
                     content={({ active, payload }) => {
@@ -109,6 +125,7 @@ export function ExpenseAnalytics({ stages, expenses }: { stages: Stage[]; expens
                   <Bar dataKey="total" fill="var(--chart-1)" radius={[3, 3, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
+              </div>
             </div>
           </div>
         </div>
