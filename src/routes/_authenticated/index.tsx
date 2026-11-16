@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ExpenseDialog } from "@/components/ExpenseDialog";
+import { ExpenseAnalytics } from "@/components/ExpenseAnalytics";
 import { Journal } from "@/components/Journal";
 import { NewProjectDialog, NewProjectForm, RenameProjectDialog } from "@/components/ProjectDialogs";
 import { StagesDialog } from "@/components/StagesDialog";
@@ -264,6 +265,8 @@ function ProjectView({ project, switcher }: { project: { id: string; name: strin
           </div>
         )}
       </section>
+
+      {!loading && <ExpenseAnalytics stages={stages} expenses={expenses} />}
 
       {/* Journal */}
       {loading ? (
