@@ -34,12 +34,13 @@ function translateAuthError(message: string): string {
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [resetSentTo, setResetSentTo] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -52,7 +53,13 @@ function AuthPage() {
     setBusy(true);
     setError(null);
     try {
-      if (mode === "signin") {
+      if (mode === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        });
+        if (error) throw error;
+        setResetSentTo(email);
+      } else if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         navigate({ to: "/", replace: true });
@@ -89,7 +96,39 @@ function AuthPage() {
         <div className="glass-panel overflow-hidden rounded-xl">
           <div className="hazard-stripe h-1.5" />
           <div className="p-6 sm:p-8">
-            {sentTo ? (
+            {resetSentTo ? (
+              <div className="space-y-4 text-center">
+                <MailCheck className="mx-auto size-10 text-primary" />
+                <h2 className="text-xl font-semibold">Проверьте почту</h2>
+                <p className="text-sm text-muted-foreground">
+                  Если аккаунт с почтой <b className="text-foreground">{resetSentTo}</b> существует, мы отправили на неё ссылку для сброса пароля.
+                </p>
+                <Button variant="outline" onClick={() => { setResetSentTo(null); setMode("signin"); }}>
+                  Вернуться ко входу
+                </Button>
+              </div>
+            ) : mode === "forgot" ? (
+              <form onSubmit={onSubmit} className="space-y-4">
+                <div>
+                  <h2 className="text-xl font-semibold">Сброс пароля</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">Укажите почту — пришлём ссылку для создания нового пароля.</p>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="reset-email">Электронная почта</Label>
+                  <Input id="reset-email" type="email" autoComplete="email" required value={email}
+                    onChange={(e) => setEmail(e.target.value)} className="h-11 bg-card" placeholder="name@example.ru" />
+                </div>
+                {error && (<Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>)}
+                <Button type="submit" variant="hero" size="xl" className="w-full" disabled={busy}>
+                  {busy && <Loader2 className="animate-spin" />}
+                  Отправить ссылку
+                </Button>
+                <button type="button" onClick={() => { setMode("signin"); setError(null); }}
+                  className="w-full text-sm text-muted-foreground hover:text-foreground">
+                  Вернуться ко входу
+                </button>
+              </form>
+            ) : sentTo ? (
               <div className="space-y-4 text-center">
                 <MailCheck className="mx-auto size-10 text-primary" />
                 <h2 className="text-xl font-semibold">Проверьте почту</h2>
@@ -132,7 +171,15 @@ function AuthPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="password">Пароль</Label>
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="password">Пароль</Label>
+                      {mode === "signin" && (
+                        <button type="button" onClick={() => { setMode("forgot"); setError(null); }}
+                          className="text-xs font-medium text-primary hover:underline">
+                          Сбросить пароль
+                        </button>
+                      )}
+                    </div>
                     <Input
                       id="password"
                       type="password"
