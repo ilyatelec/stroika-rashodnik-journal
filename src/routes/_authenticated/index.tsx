@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { z } from "zod";
-import { Check, ChevronDown, HardHat, Layers, LogOut, Pencil, Plus } from "lucide-react";
+import { Check, ChevronDown, HardHat, Layers, LogOut, Pencil, Plus, Settings } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,6 +19,7 @@ import { ExpenseAnalytics } from "@/components/ExpenseAnalytics";
 import { Journal } from "@/components/Journal";
 import { NewProjectDialog, NewProjectForm, RenameProjectDialog } from "@/components/ProjectDialogs";
 import { StagesDialog } from "@/components/StagesDialog";
+import { TelegramSettings } from "@/components/TelegramSettings";
 import { expensesQuery, projectsQuery, stageTotals, stagesQuery, type Expense } from "@/lib/data";
 import { downloadExpensesXlsx } from "@/lib/excel";
 import { formatRub } from "@/lib/money";
@@ -78,6 +79,7 @@ function HomePage() {
 
   const [newOpen, setNewOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
     <div className="min-h-dvh">
@@ -87,6 +89,10 @@ function HomePage() {
         </div>
         <p className="label-caps mr-auto truncate">Стоимость строительства</p>
         <span className="hidden truncate text-xs text-muted-foreground sm:inline">{user.email}</span>
+        <Button variant="ghost" size="sm" onClick={() => setSettingsOpen(true)} aria-label="Настройки">
+          <Settings /> <span className="max-sm:hidden">Настройки</span>
+        </Button>
+        <TelegramSettings open={settingsOpen} onOpenChange={setSettingsOpen} />
         <Button variant="ghost" size="sm" onClick={() => void signOut()} aria-label="Выйти">
           <LogOut /> <span className="max-sm:hidden">Выйти</span>
         </Button>

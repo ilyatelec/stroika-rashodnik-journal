@@ -22,6 +22,7 @@ export type Database = {
           note: string | null
           project_id: string
           quantity: number | null
+          source_draft_id: string | null
           spent_on: string
           stage_id: string
           title: string
@@ -30,6 +31,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_kopecks: number
           created_at?: string
@@ -37,6 +39,7 @@ export type Database = {
           note?: string | null
           project_id: string
           quantity?: number | null
+          source_draft_id?: string | null
           spent_on?: string
           stage_id: string
           title: string
@@ -52,6 +55,7 @@ export type Database = {
           note?: string | null
           project_id?: string
           quantity?: number | null
+          source_draft_id?: string | null
           spent_on?: string
           stage_id?: string
           title?: string
@@ -84,6 +88,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -107,6 +112,7 @@ export type Database = {
           project_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -133,6 +139,100 @@ export type Database = {
           },
         ]
       }
+      telegram_link_codes: {
+        Row: {
+          code_hash: string
+          created_at: string
+          expires_at: string
+          revoked_at: string | null
+          used_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code_hash: string
+          created_at?: string
+          expires_at: string
+          revoked_at?: string | null
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          code_hash?: string
+          created_at?: string
+          expires_at?: string
+          revoked_at?: string | null
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      telegram_links: {
+        Row: {
+          chat_id: number
+          created_at: string
+          telegram_user_id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: number
+          created_at?: string
+          telegram_user_id: number
+          user_id: string
+        }
+        Update: {
+          chat_id?: number
+          created_at?: string
+          telegram_user_id?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      telegram_sessions: {
+        Row: {
+          data: NonNullable<Json>
+          draft_id: string | null
+          step: string
+          telegram_user_id: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          data?: NonNullable<Json>
+          draft_id?: string | null
+          step?: string
+          telegram_user_id: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          draft_id?: string | null
+          step?: string
+          telegram_user_id?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      telegram_updates: {
+        Row: {
+          created_at: string
+          update_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          update_id: number
+        }
+        Update: {
+          created_at?: string
+          update_id?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -142,6 +242,30 @@ export type Database = {
         Args: { _name: string; _stages: string[] }
         Returns: string
       }
+      create_telegram_link_code: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          code: string
+          expires_at: string
+        }[]
+      }
+      tg_redeem_code: {
+        Args: { _chat: number; _code: string; _tg_user: number }
+        Returns: string
+      }
+      tg_save_expense: {
+        Args: {
+          _amount: number
+          _draft_id: string
+          _project: string
+          _spent_on: string
+          _stage: string
+          _tg_user: number
+          _title: string
+        }
+        Returns: string
+      }
+      unlink_telegram: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
