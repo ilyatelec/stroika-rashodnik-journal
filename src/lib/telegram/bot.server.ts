@@ -7,9 +7,9 @@ const GATEWAY = "https://connector-gateway.lovable.dev/telegram";
 export const APP_URL = "https://stroika-rashodnik-journal.lovable.app";
 
 type Draft = {
-  projectId?: string; projectName?: string;
-  stageId?: string; stageName?: string;
-  title?: string; amount?: number; date?: string;
+  projectId?: string | undefined; projectName?: string | undefined;
+  stageId?: string | undefined; stageName?: string | undefined;
+  title?: string | undefined; amount?: number | undefined; date?: string | undefined;
 };
 type Session = { step: string; data: Draft; draft_id: string | null; user_id: string };
 

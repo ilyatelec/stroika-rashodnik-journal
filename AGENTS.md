@@ -37,3 +37,4 @@ use the editor.
 - New projects are created via the `create_project(_name, _stages)` RPC (security invoker) so the project and its starting stages are inserted atomically.
 - Excel export is built client-side with SheetJS (`buildExpensesWorkbook` in `src/lib/excel.ts`, lazily imported) — keep it pure so `excel.test.ts` covers it.
 - Expense chart aggregations stay in pure analytics helpers consuming the selected project's query data — keeps all chart modes testable and synchronized with CRUD invalidations.
+- Telegram bot: webhook at /api/public/telegram/webhook (secret derived from TELEGRAM_API_KEY) uses service-role only via SECURITY DEFINER RPCs (tg_redeem_code, tg_save_expense) that re-check the link on every save; site-side link/unlink uses auth.uid() RPCs — keeps linking, unlinking and saving atomic and isolated per user.
