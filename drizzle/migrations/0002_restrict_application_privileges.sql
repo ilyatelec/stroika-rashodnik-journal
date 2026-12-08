@@ -1,0 +1,7 @@
+REVOKE ALL PRIVILEGES ON TABLE public.projects, public.stages, public.expenses, public.telegram_links, public.telegram_link_codes, public.telegram_sessions, public.telegram_updates FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.projects, public.stages, public.expenses TO authenticated;
+GRANT SELECT ON TABLE public.telegram_links TO authenticated;
+GRANT ALL PRIVILEGES ON TABLE public.projects, public.stages, public.expenses, public.telegram_links, public.telegram_link_codes, public.telegram_sessions, public.telegram_updates TO service_role;
+REVOKE ALL PRIVILEGES ON FUNCTION public.create_project(text, text[]), public.create_telegram_link_code(), public.unlink_telegram(), public.tg_redeem_code(text, bigint, bigint), public.tg_save_expense(bigint, uuid, uuid, uuid, text, bigint, date), public.touch_updated_at() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_project(text, text[]), public.create_telegram_link_code(), public.unlink_telegram() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.create_project(text, text[]), public.create_telegram_link_code(), public.unlink_telegram(), public.tg_redeem_code(text, bigint, bigint), public.tg_save_expense(bigint, uuid, uuid, uuid, text, bigint, date), public.touch_updated_at() TO service_role;

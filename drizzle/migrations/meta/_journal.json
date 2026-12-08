@@ -15,6 +15,13 @@
       "when": 1796209898691,
       "tag": "0001_telegram_bot",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796729423740,
+      "tag": "0002_restrict_application_privileges",
+      "breakpoints": true
     }
   ]
 }
